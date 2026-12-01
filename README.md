@@ -2,52 +2,7 @@
 
 ## Release Notes ##
 
-Version | Changes
---------|--------
-3.8.5   | updated iOS SDK to v3.11.1 and Android SDK to v3.11.2. Added optIntoVideoRecordings, optOutOfVideoRecordings, optInVideoRecordingStatus. optIntoSchematicRecordings, optOutOfSchematicRecordings, optInSchematicRecordingStatus are deprecated and should be replaced with the new video recording APIs (Schematic Recording is controlled from dashboard only).
-3.8.4   | updated iOS SDK to v3.10.2 and Android SDK to v3.10.9
-3.8.3   | updated iOS SDK to v3.9.0 and Android SDK to v3.10.7
-3.8.2   | iOS and Android versions updated to v3.7.11 and v3.8.14 respectively
-3.8.1   | iOS and Android versions updated to v3.7.10 and v3.8.13 respectively
-3.8.0   | Added support for capacitor 6+, iOS and Android versions updated to v3.7.9 and v3.8.12 respectively
-3.7.0   | iOS SDK updated to v3.7.1 and Android SDK updated to v3.7.1
-3.6.6   | iOS SDK updated to v3.6.26 and Android SDK updated to v3.6.44
-3.6.5   | iOS SDK updated to v3.6.23 and Android SDK updated to v3.6.39
-3.6.4   | iOS SDK updated to v3.6.19 and Android SDK updated to v3.6.34
-3.6.3   | iOS SDK updated to v3.6.14 and Android SDK updated to v3.6.24
-3.6.2   | iOS SDK updated to v3.6.4 and Android SDK updated to v3.6.16
-3.6.1   | iOS SDK updated to v3.6.4
-3.6.0   | iOS SDK updated to v3.6.2 & Android SDK updated to v3.6.4
-3.5.2   | <ul><li>UXCam session URL is returned after successful start on Android platform (Already available on iOS)</li><li>Fixed issue related to occlusion flickering on custom webview (iOS)</li><li>Fixed textfields not occluding properly (iOS)</li><li>Fixed memory level crash issue while recording video (iOS)</li><li>Updated Android SDK to 3.5.2 and iOS SDK to 3.5.1</li></ul> |
-3.5.1   | iOS SDK updated to v3.4.3 & Android SDK updated to v3.4.4
-3.4.3	| iOS SDK updated to v3.3.9 & Android SDK updated to v3.3.7
-3.4.2	| iOS SDK updated to v3.3.3 & fix for ionic capacitor build issue.
-3.4.1	| iOS SDK updated to v3.3.1 & Android SDK updated to v3.3.5
-3.4.0	| iOS SDK updated to v3.3.0, android SDK updated to 3.3.4, added setPushNotificationToken, reportBugEvent API.
-3.3.1	| iOS SDK updated to v3.2.6, fixed a problem with occludeAllTextViews call for iOS.
-3.3.0	| iOS SDK updated to v3.2.4 and Android SDK to 3.3.0. Callback added in startWithKey after verfication complete, returns session url. Missing setUserProperty method added in ios wrapper
-3.2.2	| Version bump to work around some publishing issues - same code as 3.2.1
-3.2.1	| iOS SDK updated to v3.1.15 and Android SDK to 3.2.0. iOS occludeSensitiveViews functionality added for Cordova UIWebView & WKWebView (BETA)
-3.1.2	| SDK updated to use Android v3.1.11 and iOS v3.1.9.
-3.1.1	| SDK updated to use Android v3.1.8 and iOS v3.1.6. optIn, optOut, optStatus are deprecated and should be replaced with optInOverall, optOutOverall, optInOverallStatus.
-3.1.0	| SDK updated to use Android v3.1.4 and iOS v3.1.3
-3.0.0	| SDK updated to use Android v3.0.1 and iOS v3.0.3, SDK updated to use v3 beta version with all new APIs
-2.3.7	| Updating Android and iOS SDKs to latest versions (MAR 2018)
-2.3.6	| Updating Android SDK to latest versions (JAN 2017). setAutomaticScreenNameTagging API typo bug fixed
-2.3.4	| Updating Android and iOS SDKs to latest versions (Nov 2016). Adds setAutomaticScreenNameTagging(bool enable) for iOS (does nothing on Android so far). Default is enabled.
-2.3.3	| Updating Android and iOS SDKs to latest versions (Sep 2016)
-2.3.2	| Updating Android and iOS SDKs to latest versions (Jul 2016)
-2.3.1	| Updating README to reflect change in name with the new plugin registry
-2.3.0	| Updated to iOS SDK 2.5.0 and Android SDK 2.1.9
-2.2.1	| Moving to the new 'npm' plugin publishing system
-2.2.0	| Updating to iOS SDK 2.1.0 - adds occludeSensitiveScreen and startWithKeyAndAppVariant methods
-2.1.6	| Updating to Android SDK 2.0.4 fixing an issue on Android OS 5.0+
-2.1.5	| Updating to iOS SDK 2.0.4 which fixes a bug with uploading icon images
-2.1.4   | Updating to iOS SDK 2.0.2 which improves version reporting to the server
-2.1.3   | Fixing some publishing problems with both SDKs
-2.1.0   | Changes the startup call from startApplicationWithKey to startWithKey for consistency with native SDKs
-2.0.1   | Native SDKs updated to versions 2.0.1 to fix some problems
-2.0.0	| First full release
+See [CHANGELOG.md](CHANGELOG.md) for the full version history.
 
 ## Add UXCam plugin
 
@@ -68,6 +23,81 @@ UXCam android SDK requires AndroidX; add this to your **config.xml** file
     <preference name="AndroidXEnabled" value="true" />
 
 Supported platforms: android, ios
+
+---
+
+## iOS dependency installation (Swift Package Manager)
+
+As of `4.0.0`, the plugin links the native UXCam iOS SDK **only through Swift
+Package Manager (SPM)**, from [`uxcam/uxcam-ios`](https://github.com/uxcam/uxcam-ios)
+(`3.12.x`). The UXCam iOS SDK needs **iOS 15.0 or above**.
+
+Both hosts build the same [Package.swift](Package.swift): Cordova uses its
+`cordova-uxcam` product and Capacitor uses its `CordovaUxcam` product. You do not
+edit a `Podfile` or add the package in Xcode yourself.
+
+### Cordova
+
+Requires **cordova-ios 8.0.0 or newer** (the first version that builds plugins as
+Swift packages). Older cordova-ios versions skip the plugin on iOS.
+
+    cordova platform add ios@latest
+    cordova plugin add cordova-uxcam
+
+The plugin sets the iOS deployment target to `15.0`. If your **config.xml** sets its
+own `deployment-target`, it takes precedence, so make sure it is `15.0` or higher:
+
+    <preference name="deployment-target" value="15.0" />
+
+### Capacitor
+
+Requires a **Capacitor 6 or newer** app whose iOS project uses SPM (it has an
+`ios/App/CapApp-SPM` package and no `Podfile`). `npx cap sync ios` adds the
+`CordovaUxcam` package from `node_modules/cordova-uxcam` and pulls in the UXCam SDK:
+
+    npm install cordova-uxcam
+    npx cap sync ios
+
+To move an existing CocoaPods-based Capacitor app to SPM:
+
+- **Capacitor 7 and above:** run `npx cap spm-migration-assistant`.
+- **Capacitor 6:** SPM is experimental and has no migration assistant. Recreate the
+  iOS project with `npx cap add ios --packagemanager SPM` (back up any native changes
+  in `ios/` first).
+
+New projects can start on SPM with `npx cap add ios --packagemanager SPM`.
+
+> The Capacitor plugin registers itself under SPM through `CAPBridgedPlugin`
+> (see [src/ios/UXCamPlugin.swift](src/ios/UXCamPlugin.swift)), so no Objective-C
+> registration file is needed.
+
+### CocoaPods support removed
+
+`4.0.0` removes CocoaPods support: the plugin no longer ships a podspec or a
+`<podspec>` entry in `plugin.xml`, and does not depend on the `UXCam` pod.
+**`3.8.5` is the last version that uses CocoaPods.** If you cannot move to
+cordova-ios 8 or to an SPM-based Capacitor project yet, stay on `3.8.5`:
+
+    cordova plugin add cordova-uxcam@3.8.5
+    # or, for Capacitor
+    npm install cordova-uxcam@3.8.5
+
+When upgrading from `3.x` to `4.0.0`:
+
+1. **Cordova:** upgrade to cordova-ios 8 or newer (`cordova platform rm ios` then
+   `cordova platform add ios@latest`), and check that `deployment-target` in
+   **config.xml** is `15.0` or higher if you set one.
+2. **Capacitor:** make sure the iOS project uses SPM (see above), then run
+   `npx cap sync ios`.
+3. If your app declares `pod 'UXCam'` itself (for example in a custom `Podfile`),
+   remove it. Otherwise UXCam is linked twice.
+
+> **Note (non-Capacitor / native iOS only):** if you are integrating this package into
+> a plain native iOS app — *not* a Capacitor app — you can add it through Xcode
+> (File ▸ Add Package Dependencies…) using `https://github.com/uxcam/cordova-uxcam.git`
+> and the `CordovaUxcam` product. Do **not** do this in a Capacitor app: `npx cap sync`
+> already adds the package from `node_modules`, and a second (remote) reference creates
+> a duplicate `CordovaUxcam` package that fails to build.
 
 ---
 
