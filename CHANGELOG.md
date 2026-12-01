@@ -2,6 +2,7 @@
 
 Version | Changes
 --------|--------
+4.0.0   | 2026-12-01: **Breaking:** iOS links the UXCam SDK only through Swift Package Manager (uxcam-ios 3.12.x); CocoaPods support is removed and the plugin no longer depends on the `UXCam` pod (`3.8.5` is the last version that uses CocoaPods). <br/> **Breaking:** Cordova iOS requires cordova-ios 8.0.0 or newer; Capacitor iOS requires an SPM-based Capacitor 6+ project. <br/> **Breaking:** Minimum iOS version raised to 15.0 (the plugin sets `deployment-target` to 15.0 unless your config.xml sets its own). <br/> Upgrading: remove any `pod 'UXCam'` from your app and see the README section "CocoaPods support removed".
 3.8.5   | updated iOS SDK to v3.11.1 and Android SDK to v3.11.2. Added optIntoVideoRecordings, optOutOfVideoRecordings, optInVideoRecordingStatus. optIntoSchematicRecordings, optOutOfSchematicRecordings, optInSchematicRecordingStatus are deprecated and should be replaced with the new video recording APIs (Schematic Recording is controlled from dashboard only).
 3.8.4   | updated iOS SDK to v3.10.2 and Android SDK to v3.10.9
 3.8.3   | updated iOS SDK to v3.9.0 and Android SDK to v3.10.7

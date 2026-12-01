@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <plugin xmlns="http://apache.org/cordova/ns/plugins/1.0"
         id="cordova-uxcam"
-        version="3.8.5">
+        version="4.0.0">
 
     <name>UXCam</name>
     <description>Cordova plugin for UXCam - enables the recording of your applications screen</description>
@@ -10,6 +10,8 @@
 
     <engines>
         <engine name="cordova-android" version=">=7.0.0"/>
+        <!-- iOS links UXCam through Swift Package Manager, which needs cordova-ios 8+ -->
+        <engine name="cordova-ios" version=">=8.0.0"/>
     </engines>
 
     <js-module src="dist/definitions.js" name="definitions"/>
@@ -25,25 +27,16 @@
         <framework src="src/android/uxcam-plugin.gradle" custom="true" type="gradleReference"/>
         <source-file src="src/android/UXCam.java" target-dir="src/com/uxcam/cordova" custom="true"/>
     </platform>
-    <platform name="ios">
+    <!-- iOS is a Swift package: cordova-ios builds Package.swift (product "cordova-uxcam"),
+         which links CDVUXCam.m and the UXCam SDK from https://github.com/uxcam/uxcam-ios.
+         The plugin no longer uses CocoaPods; 3.8.5 is the last version that does. -->
+    <platform name="ios" package="swift">
         <config-file target="config.xml" parent="/*">
             <feature name="UXCam">
                 <param name="ios-package" value="CDVUXCam"/>
             </feature>
+            <!-- UXCam needs iOS 15.0 or above. An app's own deployment-target preference takes precedence. -->
+            <preference name="deployment-target" value="15.0"/>
         </config-file>
-
-        <!-- Source for our iOS plugin -->
-        <header-file src="src/ios/CDVUXCam.h"/>
-        <source-file src="src/ios/CDVUXCam.m"/>
-
-        <!-- UXCam SDK via CocoaPods -->
-        <podspec>
-            <config>
-                <source url="https://cdn.cocoapods.org/"/>
-            </config>
-            <pods use-frameworks="true">
-                <pod name="UXCam" spec="~> 3.11.1"/>
-            </pods>
-        </podspec>
     </platform>
 </plugin>
