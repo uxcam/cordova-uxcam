@@ -4,6 +4,7 @@
 
 Version | Changes
 --------|--------
+3.8.4   | updated iOS SDK to v3.12.0 and Android SDK to v3.13.0. <br/> This is the last version you can pull via CocoaPods. Moving forward, all iOS SDK updates will be delivered exclusively via SPM.
 3.8.5   | updated iOS SDK to v3.11.1 and Android SDK to v3.11.2. Added optIntoVideoRecordings, optOutOfVideoRecordings, optInVideoRecordingStatus. optIntoSchematicRecordings, optOutOfSchematicRecordings, optInSchematicRecordingStatus are deprecated and should be replaced with the new video recording APIs (Schematic Recording is controlled from dashboard only).
 3.8.4   | updated iOS SDK to v3.10.2 and Android SDK to v3.10.9
 3.8.3   | updated iOS SDK to v3.9.0 and Android SDK to v3.10.7

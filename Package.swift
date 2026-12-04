@@ -13,7 +13,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/ionic-team/capacitor-swift-pm.git", "6.0.0"..<"9.0.0"),
-        .package(url: "https://github.com/uxcam/uxcam-ios.git", from: "3.11.1")
+        .package(url: "https://github.com/uxcam/uxcam-ios.git", from: "3.12.0")
     ],
     targets: [
         .target(
