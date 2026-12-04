@@ -4,7 +4,10 @@
 
 Version | Changes
 --------|--------
-3.8.5   | updated iOS SDK to v3.11.1 and Android SDK to v3.11.2. Added optIntoVideoRecordings, optOutOfVideoRecordings, optInVideoRecordingStatus. optIntoSchematicRecordings, optOutOfSchematicRecordings, optInSchematicRecordingStatus are deprecated and should be replaced with the new video recording APIs (Schematic Recording is controlled from dashboard only).
+3.8.6   | updated iOS SDK to v3.12.0 and Android SDK to v3.13.0.
+|        | This is the last version you can pull via CocoaPods. Moving forward, all iOS SDK updates will be delivered exclusively via SPM.
+3.8.5   | updated iOS SDK to v3.11.1 and Android SDK to v3.11.2. 
+|       | Added `optIntoVideoRecordings`, `optOutOfVideoRecordings`, `optInVideoRecordingStatus`. `optIntoSchematicRecordings`, `optOutOfSchematicRecordings`, `optInSchematicRecordingStatus` are deprecated and should be replaced with the new video recording APIs (Schematic Recording is controlled from dashboard only).
 3.8.4   | updated iOS SDK to v3.10.2 and Android SDK to v3.10.9
 3.8.3   | updated iOS SDK to v3.9.0 and Android SDK to v3.10.7
 3.8.2   | iOS and Android versions updated to v3.7.11 and v3.8.14 respectively
@@ -18,14 +21,19 @@ Version | Changes
 3.6.2   | iOS SDK updated to v3.6.4 and Android SDK updated to v3.6.16
 3.6.1   | iOS SDK updated to v3.6.4
 3.6.0   | iOS SDK updated to v3.6.2 & Android SDK updated to v3.6.4
-3.5.2   | <ul><li>UXCam session URL is returned after successful start on Android platform (Already available on iOS)</li><li>Fixed issue related to occlusion flickering on custom webview (iOS)</li><li>Fixed textfields not occluding properly (iOS)</li><li>Fixed memory level crash issue while recording video (iOS)</li><li>Updated Android SDK to 3.5.2 and iOS SDK to 3.5.1</li></ul> |
+3.5.2   | UXCam session URL is returned after successful start on Android platform (Already available on iOS)
+|       | Fixed issue related to occlusion flickering on custom webview (iOS)
+|       | Fixed textfields not occluding properly (iOS)
+|       | Fixed memory level crash issue while recording video (iOS)
+|       | Updated Android SDK to 3.5.2 and iOS SDK to 3.5.1
 3.5.1   | iOS SDK updated to v3.4.3 & Android SDK updated to v3.4.4
 3.4.3	| iOS SDK updated to v3.3.9 & Android SDK updated to v3.3.7
 3.4.2	| iOS SDK updated to v3.3.3 & fix for ionic capacitor build issue.
 3.4.1	| iOS SDK updated to v3.3.1 & Android SDK updated to v3.3.5
 3.4.0	| iOS SDK updated to v3.3.0, android SDK updated to 3.3.4, added setPushNotificationToken, reportBugEvent API.
 3.3.1	| iOS SDK updated to v3.2.6, fixed a problem with occludeAllTextViews call for iOS.
-3.3.0	| iOS SDK updated to v3.2.4 and Android SDK to 3.3.0. Callback added in startWithKey after verfication complete, returns session url. Missing setUserProperty method added in ios wrapper
+3.3.0	| iOS SDK updated to v3.2.4 and Android SDK to 3.3.0. Callback added in startWithKey after verfication complete, returns session url.
+|       | Missing setUserProperty method added in ios wrapper
 3.2.2	| Version bump to work around some publishing issues - same code as 3.2.1
 3.2.1	| iOS SDK updated to v3.1.15 and Android SDK to 3.2.0. iOS occludeSensitiveViews functionality added for Cordova UIWebView & WKWebView (BETA)
 3.1.2	| SDK updated to use Android v3.1.11 and iOS v3.1.9.
@@ -34,7 +42,8 @@ Version | Changes
 3.0.0	| SDK updated to use Android v3.0.1 and iOS v3.0.3, SDK updated to use v3 beta version with all new APIs
 2.3.7	| Updating Android and iOS SDKs to latest versions (MAR 2018)
 2.3.6	| Updating Android SDK to latest versions (JAN 2017). setAutomaticScreenNameTagging API typo bug fixed
-2.3.4	| Updating Android and iOS SDKs to latest versions (Nov 2016). Adds setAutomaticScreenNameTagging(bool enable) for iOS (does nothing on Android so far). Default is enabled.
+2.3.4	| Updating Android and iOS SDKs to latest versions (Nov 2016).
+|       | Adds setAutomaticScreenNameTagging(bool enable) for iOS (does nothing on Android so far). Default is enabled.
 2.3.3	| Updating Android and iOS SDKs to latest versions (Sep 2016)
 2.3.2	| Updating Android and iOS SDKs to latest versions (Jul 2016)
 2.3.1	| Updating README to reflect change in name with the new plugin registry
