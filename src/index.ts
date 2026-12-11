@@ -535,11 +535,13 @@ export const UXCam = {
 
   setUserProperty: function(
     key: string,
-    value: string,
+    value: string | number,
     successCallback?: VoidCallback,
     errorCallback?: ErrorCallback
   ) {
-    const promise = getPlugin().then(plugin => plugin.setUserProperty({ key, value }));
+    const promise = typeof value === 'string' || typeof value === 'number'
+      ? getPlugin().then(plugin => plugin.setUserProperty({ key, value: String(value) }))
+      : Promise.reject(new Error('User property value must be a string or a number'));
     return handlePromise(promise, successCallback, errorCallback);
   },
 
