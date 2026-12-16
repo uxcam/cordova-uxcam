@@ -4,6 +4,8 @@
 
 Version | Changes
 --------|--------
+4.0.0   | updated iOS SDK to v3.13.1, delivered through Swift Package Manager. CocoaPods is no longer supported.
+|       | iOS now requires cordova-ios 8.0.1 or later and a deployment target of iOS 15 or later. See [iOS requirements](#ios-requirements).
 3.8.6   | updated iOS SDK to v3.12.0 and Android SDK to v3.13.0.
 |        | This is the last version you can pull via CocoaPods. Moving forward, all iOS SDK updates will be delivered exclusively via SPM.
 3.8.5   | updated iOS SDK to v3.11.1 and Android SDK to v3.11.2. 
@@ -77,6 +79,26 @@ UXCam android SDK requires AndroidX; add this to your **config.xml** file
     <preference name="AndroidXEnabled" value="true" />
 
 Supported platforms: android, ios
+
+#### iOS requirements
+
+Since 4.0.0 the plugin uses Swift Package Manager on iOS. CocoaPods is not needed.
+
+**Cordova:** use cordova-ios 8.0.1 or later and set the deployment target in your **config.xml** file
+
+    <platform name="ios">
+        <preference name="deployment-target" value="15.0" />
+    </platform>
+
+**Capacitor:** use Capacitor 6 or later in an iOS project that uses Swift Package Manager, with a deployment target of iOS 15 or later.
+
+If your app is on an earlier cordova-ios, or on Capacitor with CocoaPods, stay on 3.8.6:
+
+    cordova plugin add cordova-uxcam@3.8.6
+
+or
+
+    npm install cordova-uxcam@3.8.6
 
 ---
 
