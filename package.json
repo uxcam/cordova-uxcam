@@ -1,5 +1,5 @@
 {
-  "version": "3.8.6",
+  "version": "4.0.0",
   "name": "cordova-uxcam",
   "cordova_name": "UXCam",
   "description": "Cordova plugin for UXCam - enables the recording of your applications screen",
@@ -22,7 +22,6 @@
     "dist/",
     "src/ios/",
     "src/android/",
-    "CordovaUxcam.podspec",
     "Package.swift"
   ],
   "keywords": [
@@ -46,12 +45,13 @@
     "clean": "rm -rf dist",
     "prepublishOnly": "npm run build"
   },
-  "engines": [
-    {
-      "name": "cordova",
-      "version": ">=3.0.0"
+  "engines": {
+    "cordovaDependencies": {
+      "4.0.0": {
+        "cordova-ios": ">=8.0.1"
+      }
     }
-  ],
+  },
   "cordova": {
     "id": "cordova-uxcam",
     "platforms": [
