@@ -21,6 +21,7 @@
     "dist/",
     "src/ios/",
     "src/android/",
+    "!src/android/build",
     "Package.swift"
   ],
   "keywords": [
