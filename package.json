@@ -16,7 +16,6 @@
     },
     "./package.json": "./package.json"
   },
-  "unpkg": "dist/plugin.js",
   "files": [
     "plugin.xml",
     "dist/",
