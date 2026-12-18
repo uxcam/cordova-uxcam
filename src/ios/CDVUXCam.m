@@ -22,6 +22,14 @@ static NSString* const Uxcam_HideGestures = @"hideGestures";
 static NSString* const Uxcam_OverlayColor = @"color";
 static NSString* const Uxcam_RecognitionLanguages = @"recognitionLanguages";
 
+// The numbers an occlusion's `type` can hold, as UXCamOcclusionType in src/definitions.ts defines them.
+typedef NS_ENUM(NSInteger, CDVUXCamOcclusionType) {
+    CDVUXCamOcclusionTypeOccludeAllTextFields = 1,
+    CDVUXCamOcclusionTypeOverlay = 2,
+    CDVUXCamOcclusionTypeBlur = 3,
+    CDVUXCamOcclusionTypeAITextOcclusion = 4,
+};
+
 static NSString* const UXCAM_CORDOVA_PLUGIN_VERSION = @"4.0.0";
 
 @implementation CDVUXCam
@@ -144,10 +152,10 @@ static NSString* const UXCAM_CORDOVA_PLUGIN_VERSION = @"4.0.0";
 - (id<UXCamOcclusionSetting>)getOcclusionSettingFromJson:(NSDictionary *)json
 {
     NSNumber *type = json[Uxcam_OcclusionType];
-    UXOcclusionType occlusionType = type.integerValue ?: UXOcclusionTypeBlur;
+    NSInteger occlusionType = type.integerValue ?: CDVUXCamOcclusionTypeBlur;
     
     switch (occlusionType) {
-        case UXOcclusionTypeBlur:
+        case CDVUXCamOcclusionTypeBlur:
         {
             NSString *name = json[Uxcam_BlurName];
             UXBlurType blurType = [UXCamOcclusion getBlurTypeFromName:name];
@@ -161,7 +169,7 @@ static NSString* const UXCAM_CORDOVA_PLUGIN_VERSION = @"4.0.0";
             
             return blur;
         }
-        case UXOcclusionTypeOverlay:
+        case CDVUXCamOcclusionTypeOverlay:
         {
             UXCamOverlaySetting *overlay = [[UXCamOverlaySetting alloc] init];
             NSNumber *colorCode = json[Uxcam_OverlayColor];
@@ -182,12 +190,14 @@ static NSString* const UXCAM_CORDOVA_PLUGIN_VERSION = @"4.0.0";
             }
             return overlay;
         }
-        case UXOcclusionTypeOccludeAllTextFields:
+        case CDVUXCamOcclusionTypeOccludeAllTextFields:
         {
             UXCamOccludeAllTextFields *occlude = [[UXCamOccludeAllTextFields alloc] init];
             return occlude;
         }
 
+        case CDVUXCamOcclusionTypeAITextOcclusion:
+        // Earlier versions passed `type` straight to the iOS SDK, whose own number for this type is 5.
         case UXOcclusionTypeAITextOcclusion:
         {
             UXCamAITextOcclusionSetting *ai = [[UXCamAITextOcclusionSetting alloc] initWithLanguage:json[Uxcam_RecognitionLanguages]];
