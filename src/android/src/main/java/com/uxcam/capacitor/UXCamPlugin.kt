@@ -42,7 +42,6 @@ class UXCamPlugin : Plugin() {
         private const val ENABLE_NETWORK_LOGGING = "enableNetworkLogging"
         private const val OCCLUSION = "occlusions"
         private const val SCREENS = "screens"
-        private const val NAME = "name"
         private const val TYPE = "type"
         private const val EXCLUDE_MENTIONED_SCREENS = "excludeMentionedScreens"
         private const val BLUR_RADIUS = "blurRadius"
