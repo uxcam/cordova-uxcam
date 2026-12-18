@@ -74,11 +74,69 @@ function getCapacitorPlugin(): UXCamPlugin | null {
   return null;
 }
 
+type Method = keyof UXCamPlugin;
+type Options<M extends Method> = Parameters<UXCamPlugin[M]>[0];
+type Result<M extends Method> = Awaited<ReturnType<UXCamPlugin[M]>>;
+
+type MethodSpec<M extends Method> = {
+  action?: string;
+  args?: (options: Options<M>) => unknown[];
+} & (Result<M> extends void
+  ? { result?: never }
+  : {
+      result: { key: keyof Result<M> & string; web: Result<M>[keyof Result<M>] };
+    });
+
+const METHODS: { [M in Method]: MethodSpec<M> } = {
+  startWithConfiguration: { args: options => [options.configuration], result: { key: 'sessionUrl', web: '' } },
+  applyOcclusion: { args: options => [options.occlusion] },
+  removeOcclusion: { args: options => [options?.occlusion] },
+  stopSessionAndUploadData: {},
+  allowShortBreakForAnotherApp: { args: options => [options.continueSession] },
+  startNewSession: {},
+  cancelCurrentSession: {},
+  isRecording: { result: { key: 'isRecording', web: false } },
+  pauseScreenRecording: {},
+  resumeScreenRecording: {},
+  pendingUploads: { result: { key: 'count', web: 0 } },
+  deletePendingUploads: {},
+  pendingSessionCount: { result: { key: 'count', web: 0 } },
+  uploadPendingSession: { result: { key: 'success', web: false } },
+  occludeAllTextFields: { args: options => [options.occlude] },
+  tagScreenName: { args: options => [options.screenName] },
+  setUserIdentity: { args: options => [options.identity] },
+  setUserProperty: { args: options => [options.key, options.value] },
+  logEvent: { args: options => [options.eventName] },
+  logEventWithProperties: { args: options => [options.eventName, options.properties] },
+  urlForCurrentUser: { result: { key: 'url', web: '' } },
+  urlForCurrentSession: { result: { key: 'url', web: '' } },
+  optOutOverall: {},
+  optOutOfVideoRecordings: {},
+  optOutOfSchematicRecordings: {},
+  optInOverall: {},
+  optIntoVideoRecordings: {},
+  optIntoSchematicRecordings: {},
+  optInOverallStatus: { result: { key: 'status', web: false } },
+  optInVideoRecordingStatus: { result: { key: 'status', web: false } },
+  optInSchematicRecordingStatus: { action: 'optInVideoRecordingStatus', result: { key: 'status', web: false } }
+};
+
+type AnySpec = { action?: string; args?: (options: any) => unknown[]; result?: { key: string; web: unknown } };
+type AnyMethod = (options?: any) => Promise<any>;
+
+function buildAdapter(implement: (name: Method, spec: AnySpec) => AnyMethod): UXCamPlugin {
+  const adapter = {} as Record<Method, AnyMethod>;
+  for (const name of Object.keys(METHODS) as Method[]) {
+    adapter[name] = implement(name, METHODS[name]);
+  }
+  return adapter;
+}
+
 function createCordovaAdapter(exec: CordovaExec): UXCamPlugin {
-  const execPromise = <T>(method: string, args: any[] = []): Promise<T> =>
+  const execPromise = (method: string, args: any[] = []): Promise<any> =>
     new Promise((resolve, reject) => {
       exec(
-        (result) => resolve(result as T),
+        (result) => resolve(result),
         (error) => {
           const message = typeof error === 'string' ? error : error?.message || `${method} failed`;
           reject(new Error(message));
@@ -89,223 +147,18 @@ function createCordovaAdapter(exec: CordovaExec): UXCamPlugin {
       );
     });
 
-  return {
-    async startWithConfiguration(options: { configuration: UXCamConfiguration }) {
-      const result = await execPromise<string>('startWithConfiguration', [options.configuration]);
-      return { sessionUrl: result || '' };
-    },
-    async applyOcclusion(options: { occlusion: UXCamOcclusionConfig }) {
-      await execPromise<void>('applyOcclusion', [options.occlusion]);
-    },
-    async removeOcclusion(options?: { occlusion?: UXCamOcclusionConfig }) {
-      await execPromise<void>('removeOcclusion', [options?.occlusion]);
-    },
-    async stopSessionAndUploadData() {
-      await execPromise<void>('stopSessionAndUploadData', []);
-    },
-    async allowShortBreakForAnotherApp(options: { continueSession: boolean }) {
-      await execPromise<void>('allowShortBreakForAnotherApp', [options.continueSession]);
-    },
-    async startNewSession() {
-      await execPromise<void>('startNewSession', []);
-    },
-    async cancelCurrentSession() {
-      await execPromise<void>('cancelCurrentSession', []);
-    },
-    async isRecording() {
-      const result = await execPromise<boolean>('isRecording', []);
-      return { isRecording: result };
-    },
-    async pauseScreenRecording() {
-      await execPromise<void>('pauseScreenRecording', []);
-    },
-    async resumeScreenRecording() {
-      await execPromise<void>('resumeScreenRecording', []);
-    },
-    async pendingUploads() {
-      const result = await execPromise<number>('pendingUploads', []);
-      return { count: result };
-    },
-    async deletePendingUploads() {
-      await execPromise<void>('deletePendingUploads', []);
-    },
-    async pendingSessionCount() {
-      const result = await execPromise<number>('pendingSessionCount', []);
-      return { count: result };
-    },
-    async uploadPendingSession() {
-      const result = await execPromise<boolean>('uploadPendingSession', []);
-      return { success: result };
-    },
-    async occludeAllTextFields(options: { occlude: boolean }) {
-      await execPromise<void>('occludeAllTextFields', [options.occlude]);
-    },
-    async tagScreenName(options: { screenName: string }) {
-      await execPromise<void>('tagScreenName', [options.screenName]);
-    },
-    async setUserIdentity(options: { identity: string }) {
-      await execPromise<void>('setUserIdentity', [options.identity]);
-    },
-    async setUserProperty(options: { key: string; value: string }) {
-      await execPromise<void>('setUserProperty', [options.key, options.value]);
-    },
-    async logEvent(options: { eventName: string }) {
-      await execPromise<void>('logEvent', [options.eventName]);
-    },
-    async logEventWithProperties(options: { eventName: string; properties: Record<string, any> }) {
-      await execPromise<void>('logEventWithProperties', [options.eventName, options.properties]);
-    },
-    async urlForCurrentUser() {
-      const result = await execPromise<string>('urlForCurrentUser', []);
-      return { url: result || '' };
-    },
-    async urlForCurrentSession() {
-      const result = await execPromise<string>('urlForCurrentSession', []);
-      return { url: result || '' };
-    },
-    async optOutOverall() {
-      await execPromise<void>('optOutOverall', []);
-    },
-    async optOutOfVideoRecordings() {
-      await execPromise<void>('optOutOfVideoRecordings', []);
-    },
-    async optOutOfSchematicRecordings() {
-      await execPromise<void>('optOutOfSchematicRecordings', []);
-    },
-    async optInOverall() {
-      await execPromise<void>('optInOverall', []);
-    },
-    async optIntoVideoRecordings() {
-      await execPromise<void>('optIntoVideoRecordings', []);
-    },
-    async optIntoSchematicRecordings() {
-      await execPromise<void>('optIntoSchematicRecordings', []);
-    },
-    async optInOverallStatus() {
-      const result = await execPromise<boolean>('optInOverallStatus', []);
-      return { status: result };
-    },
-    async optInVideoRecordingStatus() {
-      const result = await execPromise<boolean>('optInVideoRecordingStatus', []);
-      return { status: result };
-    },
-    async optInSchematicRecordingStatus() {
-      const result = await execPromise<boolean>('optInVideoRecordingStatus', []);
-      return { status: result };
-    }
-  };
+  return buildAdapter((name, { action = name, args, result }) => async (options?: any) => {
+    const value = await execPromise(action, args?.(options));
+    if (!result) return undefined;
+    return { [result.key]: typeof result.web === 'string' ? value || '' : value };
+  });
 }
 
 function createWebAdapter(): UXCamPlugin {
-  const warn = (method: string) => {
-    console.warn(`[UXCam] ${method} is not supported on web`);
-  };
-
-  return {
-    async startWithConfiguration() {
-      warn('startWithConfiguration');
-      return { sessionUrl: '' };
-    },
-    async applyOcclusion() {
-      warn('applyOcclusion');
-    },
-    async removeOcclusion() {
-      warn('removeOcclusion');
-    },
-    async stopSessionAndUploadData() {
-      warn('stopSessionAndUploadData');
-    },
-    async allowShortBreakForAnotherApp() {
-      warn('allowShortBreakForAnotherApp');
-    },
-    async startNewSession() {
-      warn('startNewSession');
-    },
-    async cancelCurrentSession() {
-      warn('cancelCurrentSession');
-    },
-    async isRecording() {
-      warn('isRecording');
-      return { isRecording: false };
-    },
-    async pauseScreenRecording() {
-      warn('pauseScreenRecording');
-    },
-    async resumeScreenRecording() {
-      warn('resumeScreenRecording');
-    },
-    async pendingUploads() {
-      warn('pendingUploads');
-      return { count: 0 };
-    },
-    async deletePendingUploads() {
-      warn('deletePendingUploads');
-    },
-    async pendingSessionCount() {
-      warn('pendingSessionCount');
-      return { count: 0 };
-    },
-    async uploadPendingSession() {
-      warn('uploadPendingSession');
-      return { success: false };
-    },
-    async occludeAllTextFields() {
-      warn('occludeAllTextFields');
-    },
-    async tagScreenName() {
-      warn('tagScreenName');
-    },
-    async setUserIdentity() {
-      warn('setUserIdentity');
-    },
-    async setUserProperty() {
-      warn('setUserProperty');
-    },
-    async logEvent() {
-      warn('logEvent');
-    },
-    async logEventWithProperties() {
-      warn('logEventWithProperties');
-    },
-    async urlForCurrentUser() {
-      warn('urlForCurrentUser');
-      return { url: '' };
-    },
-    async urlForCurrentSession() {
-      warn('urlForCurrentSession');
-      return { url: '' };
-    },
-    async optOutOverall() {
-      warn('optOutOverall');
-    },
-    async optOutOfVideoRecordings() {
-      warn('optOutOfVideoRecordings');
-    },
-    async optOutOfSchematicRecordings() {
-      warn('optOutOfSchematicRecordings');
-    },
-    async optInOverall() {
-      warn('optInOverall');
-    },
-    async optIntoVideoRecordings() {
-      warn('optIntoVideoRecordings');
-    },
-    async optIntoSchematicRecordings() {
-      warn('optIntoSchematicRecordings');
-    },
-    async optInOverallStatus() {
-      warn('optInOverallStatus');
-      return { status: false };
-    },
-    async optInVideoRecordingStatus() {
-      warn('optInVideoRecordingStatus');
-      return { status: false };
-    },
-    async optInSchematicRecordingStatus() {
-      warn('optInSchematicRecordingStatus');
-      return { status: false };
-    }
-  };
+  return buildAdapter((name, { result }) => async () => {
+    console.warn(`[UXCam] ${name} is not supported on web`);
+    return result ? { [result.key]: result.web } : undefined;
+  });
 }
 
 type PluginKind = 'capacitor' | 'cordova' | 'web';

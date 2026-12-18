@@ -16,12 +16,12 @@
     },
     "./package.json": "./package.json"
   },
-  "unpkg": "dist/plugin.js",
   "files": [
     "plugin.xml",
     "dist/",
     "src/ios/",
     "src/android/",
+    "!src/android/build",
     "Package.swift"
   ],
   "keywords": [

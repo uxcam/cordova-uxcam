@@ -42,7 +42,6 @@ class UXCamPlugin : Plugin() {
         private const val ENABLE_NETWORK_LOGGING = "enableNetworkLogging"
         private const val OCCLUSION = "occlusions"
         private const val SCREENS = "screens"
-        private const val NAME = "name"
         private const val TYPE = "type"
         private const val EXCLUDE_MENTIONED_SCREENS = "excludeMentionedScreens"
         private const val BLUR_RADIUS = "blurRadius"
@@ -405,22 +404,12 @@ class UXCamPlugin : Plugin() {
         return if (has(key)) getBoolean(key) else null
     }
 
-    private fun JSObject.optJSONArray(key: String): JSONArray? {
-        return if (has(key)) {
-            try {
-                getJSONArray(key)
-            } catch (e: Exception) {
-                null
-            }
-        } else null
-    }
-
     private fun convertToOcclusionList(occlusionArray: JSONArray): List<UXCamOcclusion> {
         val occlusionList = mutableListOf<UXCamOcclusion>()
         for (i in 0 until occlusionArray.length()) {
             val occlusionObj = occlusionArray.optJSONObject(i)
             if (occlusionObj != null) {
-                val occlusion = getOcclusionFromJSON(occlusionObj)
+                val occlusion = getOcclusion(occlusionObj)
                 if (occlusion != null) {
                     occlusionList.add(occlusion)
                 }
@@ -429,9 +418,8 @@ class UXCamPlugin : Plugin() {
         return occlusionList
     }
 
-    private fun getOcclusion(occlusionObj: JSObject): UXCamOcclusion? {
-        val typeIndex = occlusionObj.getInteger(TYPE, OCCLUSION_TYPE_OCCLUDE_ALL_TEXT_FIELDS)
-            ?: OCCLUSION_TYPE_OCCLUDE_ALL_TEXT_FIELDS
+    private fun getOcclusion(occlusionObj: JSONObject): UXCamOcclusion? {
+        val typeIndex = occlusionObj.optInt(TYPE, OCCLUSION_TYPE_OCCLUDE_ALL_TEXT_FIELDS)
         return when (typeIndex) {
             OCCLUSION_TYPE_OCCLUDE_ALL_TEXT_FIELDS -> getOccludeAllTextFields()
             OCCLUSION_TYPE_OVERLAY -> getOverlay(occlusionObj)
@@ -441,22 +429,11 @@ class UXCamPlugin : Plugin() {
         }
     }
 
-    private fun getOcclusionFromJSON(occlusionObj: JSONObject): UXCamOcclusion? {
-        val typeIndex = occlusionObj.optInt(TYPE, OCCLUSION_TYPE_OCCLUDE_ALL_TEXT_FIELDS)
-        return when (typeIndex) {
-            OCCLUSION_TYPE_OCCLUDE_ALL_TEXT_FIELDS -> getOccludeAllTextFields()
-            OCCLUSION_TYPE_OVERLAY -> getOverlayFromJSON(occlusionObj)
-            OCCLUSION_TYPE_BLUR -> getBlurFromJSON(occlusionObj)
-            OCCLUSION_TYPE_AI_TEXT_OCCLUSION -> getAITextOcclusionFromJSON(occlusionObj)
-            else -> null
-        }
-    }
-
     private fun getOccludeAllTextFields(): UXCamOccludeAllTextFields {
         return UXCamOccludeAllTextFields.Builder().build()
     }
 
-    private fun getOverlay(overlayObj: JSObject): UXCamOverlay {
+    private fun getOverlay(overlayObj: JSONObject): UXCamOverlay {
         val builder = UXCamOverlay.Builder()
 
         val screens = overlayObj.optJSONArray(SCREENS)
@@ -479,57 +456,7 @@ class UXCamPlugin : Plugin() {
         return builder.build()
     }
 
-    private fun getOverlayFromJSON(overlayObj: JSONObject): UXCamOverlay {
-        val builder = UXCamOverlay.Builder()
-
-        val screens = overlayObj.optJSONArray(SCREENS)
-        if (screens != null && screens.length() > 0) {
-            val screenList = mutableListOf<String>()
-            for (i in 0 until screens.length()) {
-                screens.optString(i)?.let { screenList.add(it) }
-            }
-            builder.screens(screenList)
-        }
-
-        if (overlayObj.has(EXCLUDE_MENTIONED_SCREENS)) {
-            builder.excludeMentionedScreens(overlayObj.getBoolean(EXCLUDE_MENTIONED_SCREENS))
-        }
-
-        if (overlayObj.has(HIDE_GESTURES)) {
-            builder.withoutGesture(overlayObj.getBoolean(HIDE_GESTURES))
-        }
-
-        return builder.build()
-    }
-
-    private fun getBlur(blurObj: JSObject): UXCamBlur {
-        val builder = UXCamBlur.Builder()
-
-        val screens = blurObj.optJSONArray(SCREENS)
-        if (screens != null && screens.length() > 0) {
-            val screenList = mutableListOf<String>()
-            for (i in 0 until screens.length()) {
-                screens.optString(i)?.let { screenList.add(it) }
-            }
-            builder.screens(screenList)
-        }
-
-        if (blurObj.has(EXCLUDE_MENTIONED_SCREENS)) {
-            builder.excludeMentionedScreens(blurObj.getBoolean(EXCLUDE_MENTIONED_SCREENS))
-        }
-
-        if (blurObj.has(BLUR_RADIUS)) {
-            builder.blurRadius(blurObj.getInteger(BLUR_RADIUS) ?: 10)
-        }
-
-        if (blurObj.has(HIDE_GESTURES)) {
-            builder.withoutGesture(blurObj.getBoolean(HIDE_GESTURES))
-        }
-
-        return builder.build()
-    }
-
-    private fun getBlurFromJSON(blurObj: JSONObject): UXCamBlur {
+    private fun getBlur(blurObj: JSONObject): UXCamBlur {
         val builder = UXCamBlur.Builder()
 
         val screens = blurObj.optJSONArray(SCREENS)
@@ -556,17 +483,7 @@ class UXCamPlugin : Plugin() {
         return builder.build()
     }
 
-    private fun getAITextOcclusion(aiObj: JSObject): UXCamAITextOcclusion {
-        val builder = UXCamAITextOcclusion.Builder()
-
-        if (aiObj.has(HIDE_GESTURES)) {
-            builder.withoutGesture(aiObj.getBoolean(HIDE_GESTURES))
-        }
-
-        return builder.build()
-    }
-
-    private fun getAITextOcclusionFromJSON(aiObj: JSONObject): UXCamAITextOcclusion {
+    private fun getAITextOcclusion(aiObj: JSONObject): UXCamAITextOcclusion {
         val builder = UXCamAITextOcclusion.Builder()
 
         if (aiObj.has(HIDE_GESTURES)) {

@@ -43,13 +43,10 @@ public class UXCam extends CordovaPlugin {
     public static final String ENABLE_NETWORK_LOGGING = "enableNetworkLogging";
     public static final String OCCLUSION = "occlusions";
     public static final String SCREENS = "screens";
-    public static final String NAME = "name";
     public static final String TYPE = "type";
     public static final String EXCLUDE_MENTIONED_SCREENS = "excludeMentionedScreens";
-    public static final String CONFIG = "config";
     public static final String BLUR_RADIUS = "blurRadius";
     public static final String HIDE_GESTURES = "hideGestures";
-    public static final String RECOGNITION_LANGUAGES = "recognitionLanguages";
     @Override
     public boolean execute(String action, JSONArray args, CallbackContext callbackContext) throws JSONException {
         if("startWithConfiguration".equals(action)) {

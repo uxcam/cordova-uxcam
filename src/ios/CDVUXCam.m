@@ -4,7 +4,6 @@
 
 // Configuration Keys
 static NSString* const Uxcam_AppKey = @"userAppKey";
-static NSString* const Uxcam_SchematicRecording = @"enableSchematicRecording";
 static NSString* const Uxcam_MultiSession = @"enableMultiSessionRecord";
 static NSString* const Uxcam_CrashHandling = @"enableCrashHandling";
 static NSString* const Uxcam_ScreenTag = @"enableAutomaticScreenNameTagging";
