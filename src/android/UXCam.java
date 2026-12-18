@@ -40,6 +40,7 @@ public class UXCam extends CordovaPlugin {
     public static final String ENABLE_AUTOMATIC_SCREEN_NAME_TAGGING = "enableAutomaticScreenNameTagging";
     public static final String ENABLE_IMPROVED_SCREEN_CAPTURE = "enableImprovedScreenCapture";
     public static final String ENABLE_INTEGRATION_LOGGING = "enableIntegrationLogging";
+    public static final String ENABLE_NETWORK_LOGGING = "enableNetworkLogging";
     public static final String OCCLUSION = "occlusions";
     public static final String SCREENS = "screens";
     public static final String NAME = "name";
@@ -342,6 +343,7 @@ public class UXCam extends CordovaPlugin {
             Boolean enableAutomaticScreenNameTagging = (Boolean) configMap.get(ENABLE_AUTOMATIC_SCREEN_NAME_TAGGING);
             Boolean enableImprovedScreenCapture = (Boolean) configMap.get(ENABLE_IMPROVED_SCREEN_CAPTURE);
             Boolean enableIntegrationLogging = (Boolean) configMap.get(ENABLE_INTEGRATION_LOGGING);
+            Object enableNetworkLogging = configMap.get(ENABLE_NETWORK_LOGGING);
 
             // // occlusion
             List<UXCamOcclusion> occlusionList = null;
@@ -365,6 +367,8 @@ public class UXCam extends CordovaPlugin {
                 Log.d("config", "integration logging enabled " + enableIntegrationLogging);
                 uxConfigBuilder.enableIntegrationLogging(enableIntegrationLogging);
             }
+            if (enableNetworkLogging instanceof Boolean)
+                uxConfigBuilder.enableNetworkLogging((Boolean) enableNetworkLogging);
             // Off here: the SDK's WebView agent pushes over `window.UXCam`, which this plugin's JS module clobbers.
             uxConfigBuilder.enableFrameSyncOcclusion(false);
             if (occlusionList != null)
