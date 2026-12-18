@@ -412,7 +412,6 @@ public class UXCamCapacitorPlugin: CAPPlugin {
 
 }
 
-#if SWIFT_PACKAGE
 extension UXCamCapacitorPlugin: CAPBridgedPlugin {
     public static let identifier = "UXCamCapacitorPlugin"
     public static let jsName = "UXCam"
@@ -462,4 +461,3 @@ extension UXCamCapacitorPlugin: CAPBridgedPlugin {
         Self.pluginMethods
     }
 }
-#endif
