@@ -26,6 +26,12 @@ class UXCamPlugin : Plugin() {
         private const val UXCAM_PLUGIN_TYPE = "cordova"
         private const val UXCAM_CAPACITOR_PLUGIN_VERSION = "4.0.0"
 
+        // The numbers an occlusion's "type" can hold, as UXCamOcclusionType in src/definitions.ts defines them.
+        private const val OCCLUSION_TYPE_OCCLUDE_ALL_TEXT_FIELDS = 1
+        private const val OCCLUSION_TYPE_OVERLAY = 2
+        private const val OCCLUSION_TYPE_BLUR = 3
+        private const val OCCLUSION_TYPE_AI_TEXT_OCCLUSION = 4
+
         // Configuration Keys
         private const val USER_APP_KEY = "userAppKey"
         private const val ENABLE_MULTI_SESSION_RECORD = "enableMultiSessionRecord"
@@ -421,23 +427,24 @@ class UXCamPlugin : Plugin() {
     }
 
     private fun getOcclusion(occlusionObj: JSObject): UXCamOcclusion? {
-        val typeIndex = occlusionObj.getInteger("type", 1) ?: 1
+        val typeIndex = occlusionObj.getInteger(TYPE, OCCLUSION_TYPE_OCCLUDE_ALL_TEXT_FIELDS)
+            ?: OCCLUSION_TYPE_OCCLUDE_ALL_TEXT_FIELDS
         return when (typeIndex) {
-            1 -> getOccludeAllTextFields()
-            2 -> getOverlay(occlusionObj)
-            3 -> getBlur(occlusionObj)
-            4 -> getAITextOcclusion(occlusionObj)
+            OCCLUSION_TYPE_OCCLUDE_ALL_TEXT_FIELDS -> getOccludeAllTextFields()
+            OCCLUSION_TYPE_OVERLAY -> getOverlay(occlusionObj)
+            OCCLUSION_TYPE_BLUR -> getBlur(occlusionObj)
+            OCCLUSION_TYPE_AI_TEXT_OCCLUSION -> getAITextOcclusion(occlusionObj)
             else -> null
         }
     }
 
     private fun getOcclusionFromJSON(occlusionObj: JSONObject): UXCamOcclusion? {
-        val typeIndex = occlusionObj.optInt(TYPE, 1)
+        val typeIndex = occlusionObj.optInt(TYPE, OCCLUSION_TYPE_OCCLUDE_ALL_TEXT_FIELDS)
         return when (typeIndex) {
-            1 -> getOccludeAllTextFields()
-            2 -> getOverlayFromJSON(occlusionObj)
-            3 -> getBlurFromJSON(occlusionObj)
-            4 -> getAITextOcclusionFromJSON(occlusionObj)
+            OCCLUSION_TYPE_OCCLUDE_ALL_TEXT_FIELDS -> getOccludeAllTextFields()
+            OCCLUSION_TYPE_OVERLAY -> getOverlayFromJSON(occlusionObj)
+            OCCLUSION_TYPE_BLUR -> getBlurFromJSON(occlusionObj)
+            OCCLUSION_TYPE_AI_TEXT_OCCLUSION -> getAITextOcclusionFromJSON(occlusionObj)
             else -> null
         }
     }

@@ -20,10 +20,13 @@ export interface UXCamOcclusionConfig {
   recognitionLanguages?: string[]; // For AI occlusion
 }
 
+// The native bridges read these numbers as `type`, and each bridge declares the same four.
+// Change them here and in every bridge together.
+// 5 is taken: both iOS bridges also read it as AITextOcclusion.
 export enum UXCamOcclusionType {
-  Blur = 1,
+  OccludeAllTextFields = 1,
   Overlay = 2,
-  OccludeAllTextFields = 3,
+  Blur = 3,
   AITextOcclusion = 4
 }
 

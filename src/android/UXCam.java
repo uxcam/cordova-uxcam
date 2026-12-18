@@ -28,6 +28,12 @@ public class UXCam extends CordovaPlugin {
     private static final String UXCAM_PLUGIN_TYPE = "cordova";
     private static final String UXCAM_CORDOVA_PLUGIN_VERSION = "4.0.0";
 
+    // The numbers an occlusion's "type" can hold, as UXCamOcclusionType in src/definitions.ts defines them.
+    private static final int OCCLUSION_TYPE_OCCLUDE_ALL_TEXT_FIELDS = 1;
+    private static final int OCCLUSION_TYPE_OVERLAY = 2;
+    private static final int OCCLUSION_TYPE_BLUR = 3;
+    private static final int OCCLUSION_TYPE_AI_TEXT_OCCLUSION = 4;
+
     public static final String USER_APP_KEY = "userAppKey";
     public static final String ENABLE_MUTLI_SESSION_RECORD = "enableMultiSessionRecord";
     public static final String ENABLE_CRASH_HANDLING = "enableCrashHandling";
@@ -259,13 +265,13 @@ public class UXCam extends CordovaPlugin {
     private UXCamOcclusion getOcclusion(Map<String, Object> occlusionMap) {
         int typeIndex = (int) occlusionMap.get(TYPE);
         switch (typeIndex) {
-            case 1:
+            case OCCLUSION_TYPE_OCCLUDE_ALL_TEXT_FIELDS:
                 return (UXCamOcclusion) getOccludeAllTextFields();
-            case 2:
+            case OCCLUSION_TYPE_OVERLAY:
                 return (UXCamOcclusion) getOverlay(occlusionMap);
-            case 3:
+            case OCCLUSION_TYPE_BLUR:
                 return (UXCamOcclusion) getBlur(occlusionMap);
-            case 4:
+            case OCCLUSION_TYPE_AI_TEXT_OCCLUSION:
                 return (UXCamOcclusion) getAITextOcclusion(occlusionMap);   
             default:
                 return null;

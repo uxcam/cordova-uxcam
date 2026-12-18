@@ -23,6 +23,14 @@ private let Uxcam_HideGestures = "hideGestures"
 private let Uxcam_OverlayColor = "color"
 private let Uxcam_RecognitionLanguages = "recognitionLanguages"
 
+/// The numbers an occlusion's `type` can hold, as `UXCamOcclusionType` in src/definitions.ts defines them.
+private enum OcclusionType {
+    static let occludeAllTextFields = 1
+    static let overlay = 2
+    static let blur = 3
+    static let aiTextOcclusion = 4
+}
+
 @objc(UXCamCapacitorPlugin)
 public class UXCamCapacitorPlugin: CAPPlugin {
 
@@ -95,11 +103,10 @@ public class UXCamCapacitorPlugin: CAPPlugin {
     }
 
     private func getOcclusionSetting(from json: [String: Any]) -> UXCamOcclusionSetting? {
-        let typeValue = json[Uxcam_OcclusionType] as? Int ?? 1
-        let occlusionType = UXOcclusionType(rawValue: typeValue) ?? .blur
+        let typeValue = json[Uxcam_OcclusionType] as? Int ?? OcclusionType.occludeAllTextFields
 
-        switch occlusionType {
-        case .blur:
+        switch typeValue {
+        case OcclusionType.blur:
             let name = json[Uxcam_BlurName] as? String ?? ""
             let blurType = UXCamOcclusion.getBlurType(fromName: name)
             let radius = json[Uxcam_BlurRadius] as? Int ?? 10
@@ -109,7 +116,7 @@ public class UXCamCapacitorPlugin: CAPPlugin {
             }
             return blur
 
-        case .overlay:
+        case OcclusionType.overlay:
             let overlay = UXCamOverlaySetting()
             if let colorCode = json[Uxcam_OverlayColor] as? Int {
                 let red = CGFloat((colorCode >> 16) & 0xff) / 255.0
@@ -122,10 +129,11 @@ public class UXCamCapacitorPlugin: CAPPlugin {
             }
             return overlay
 
-        case .occludeAllTextFields:
+        case OcclusionType.occludeAllTextFields:
             return UXCamOccludeAllTextFields()
 
-        case .aiTextOcclusion:
+        // Earlier versions passed `type` straight to the iOS SDK, whose own number for AI text occlusion is 5.
+        case OcclusionType.aiTextOcclusion, UXOcclusionType.aiTextOcclusion.rawValue:
             let languages = json[Uxcam_RecognitionLanguages] as? [String] ?? []
             let ai = UXCamAITextOcclusionSetting(language: languages)
             if let hideGestures = json[Uxcam_HideGestures] as? Bool {
@@ -133,7 +141,7 @@ public class UXCamCapacitorPlugin: CAPPlugin {
             }
             return ai
 
-        @unknown default:
+        default:
             return nil
         }
     }
