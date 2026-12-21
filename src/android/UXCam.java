@@ -51,8 +51,10 @@ public class UXCam extends CordovaPlugin {
     public boolean execute(String action, JSONArray args, CallbackContext callbackContext) throws JSONException {
         if("startWithConfiguration".equals(action)) {
             try {
-                addListener(callbackContext);
-                startWithConfiguration(toMap(args.getJSONObject(0)));
+                if (!answerWithRecordingSession(callbackContext)) {
+                    addListener(callbackContext);
+                    startWithConfiguration(toMap(args.getJSONObject(0)));
+                }
             } catch(Exception e) {
                 Log.d("UXCam Cordova Android:"," startWithConfiguration");
                 e.printStackTrace();
@@ -64,10 +66,12 @@ public class UXCam extends CordovaPlugin {
                     callbackContext.error("invalid app key");
                     return false;
                 }
-                HashMap<String, Object> configMap = new HashMap<String, Object>();
-                configMap.put(USER_APP_KEY, appKey);
-                addListener(callbackContext);
-                startWithConfiguration(configMap);
+                if (!answerWithRecordingSession(callbackContext)) {
+                    HashMap<String, Object> configMap = new HashMap<String, Object>();
+                    configMap.put(USER_APP_KEY, appKey);
+                    addListener(callbackContext);
+                    startWithConfiguration(configMap);
+                }
             } catch (Exception e) {
                 Log.d("UXCam Cordova Android:", " startWithKey");
                 e.printStackTrace();
@@ -206,15 +210,25 @@ public class UXCam extends CordovaPlugin {
         return true;
     }
 
+    private boolean answerWithRecordingSession(CallbackContext callback) {
+        if (!com.uxcam.UXCam.isRecording()) {
+            return false;
+        }
+        callback.success(com.uxcam.UXCam.urlForCurrentSession());
+        return true;
+    }
+
     private void addListener(final CallbackContext callback) {
         com.uxcam.UXCam.addVerificationListener(new com.uxcam.OnVerificationListener() {
             @Override
             public void onVerificationSuccess() {
+                com.uxcam.UXCam.removeVerificationListener(this);
                 callback.success(com.uxcam.UXCam.urlForCurrentSession());
             }
 
             @Override
             public void onVerificationFailed(String errorMessage) {
+                com.uxcam.UXCam.removeVerificationListener(this);
                 callback.error(errorMessage);
             }
         });

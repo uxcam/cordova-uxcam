@@ -78,6 +78,15 @@ static NSString* const UXCAM_CORDOVA_PLUGIN_VERSION = @"4.0.0";
                                     callbackId:callbackId];
         return;
     }
+
+    if ([UXCam isRecording])
+    {
+        pluginResult = [CDVPluginResult resultWithStatus:CDVCommandStatus_OK messageAsString:[UXCam urlForCurrentSession]];
+        [self.commandDelegate sendPluginResult:pluginResult
+                                    callbackId:callbackId];
+        return;
+    }
+
     UXCamConfiguration *configuration = [[UXCamConfiguration alloc] initWithAppKey:userAppKey];
     [self updateConfiguration:configuration fromDict:config];
     

@@ -51,6 +51,11 @@ public class UXCamCapacitorPlugin: CAPPlugin {
             return
         }
 
+        if UXCam.isRecording() {
+            call.resolve(["sessionUrl": UXCam.urlForCurrentSession() ?? ""])
+            return
+        }
+
         let configuration = UXCamConfiguration(appKey: appKey)
         updateConfiguration(configuration, from: config)
 
