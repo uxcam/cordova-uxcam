@@ -65,6 +65,13 @@ class UXCamPlugin : Plugin() {
         }
 
         try {
+            if (UXCam.isRecording()) {
+                val result = JSObject()
+                result.put("sessionUrl", UXCam.urlForCurrentSession() ?: "")
+                call.resolve(result)
+                return
+            }
+
             val uxConfigBuilder = UXConfig.Builder(appKey)
 
             config.optBooleanOrNull(ENABLE_MULTI_SESSION_RECORD)?.let {
@@ -101,6 +108,7 @@ class UXCamPlugin : Plugin() {
 
             UXCam.addVerificationListener(object : OnVerificationListener {
                 override fun onVerificationSuccess() {
+                    UXCam.removeVerificationListener(this)
                     val result = JSObject()
                     result.put("sessionUrl", UXCam.urlForCurrentSession() ?: "")
                     UXCam.pluginType(UXCAM_PLUGIN_TYPE, UXCAM_CAPACITOR_PLUGIN_VERSION)
@@ -108,6 +116,7 @@ class UXCamPlugin : Plugin() {
                 }
 
                 override fun onVerificationFailed(errorMessage: String?) {
+                    UXCam.removeVerificationListener(this)
                     call.reject(errorMessage ?: "Failed to start UXCam session")
                 }
             })

@@ -51,6 +51,11 @@ public class UXCamCapacitorPlugin: CAPPlugin {
             return
         }
 
+        if UXCam.isRecording() {
+            call.resolve(["sessionUrl": UXCam.urlForCurrentSession() ?? ""])
+            return
+        }
+
         let configuration = UXCamConfiguration(appKey: appKey)
         updateConfiguration(configuration, from: config)
 
@@ -155,13 +160,21 @@ public class UXCamCapacitorPlugin: CAPPlugin {
         }
 
         if let setting = getOcclusionSetting(from: occlusion) {
+            let screens = runtimeOcclusionScreens(from: occlusion)
             DispatchQueue.main.async {
-                UXCam.applyOcclusion(setting)
+                UXCam.applyOcclusion(setting, toScreens: screens)
                 call.resolve()
             }
         } else {
             call.reject("Invalid occlusion setting")
         }
+    }
+
+    private func runtimeOcclusionScreens(from json: [String: Any]) -> [String] {
+        if json[Uxcam_ExcludeScreens] as? Bool == true {
+            return []
+        }
+        return json[Uxcam_OccludeScreens] as? [String] ?? []
     }
 
     @objc func removeOcclusion(_ call: CAPPluginCall) {

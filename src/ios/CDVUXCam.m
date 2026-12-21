@@ -78,6 +78,15 @@ static NSString* const UXCAM_CORDOVA_PLUGIN_VERSION = @"4.0.0";
                                     callbackId:callbackId];
         return;
     }
+
+    if ([UXCam isRecording])
+    {
+        pluginResult = [CDVPluginResult resultWithStatus:CDVCommandStatus_OK messageAsString:[UXCam urlForCurrentSession]];
+        [self.commandDelegate sendPluginResult:pluginResult
+                                    callbackId:callbackId];
+        return;
+    }
+
     UXCamConfiguration *configuration = [[UXCamConfiguration alloc] initWithAppKey:userAppKey];
     [self updateConfiguration:configuration fromDict:config];
     
@@ -219,7 +228,7 @@ static NSString* const UXCAM_CORDOVA_PLUGIN_VERSION = @"4.0.0";
         id <UXCamOcclusionSetting> setting = [self getOcclusionSettingFromJson:occlusion];
         if (setting)
         {
-            [UXCam applyOcclusion:setting];
+            [UXCam applyOcclusion:setting toScreens:[self runtimeOcclusionScreensFromJson:occlusion]];
             [self.commandDelegate sendPluginResult:[CDVPluginResult resultWithStatus:CDVCommandStatus_OK]
                                         callbackId:command.callbackId];
             return;
@@ -228,6 +237,17 @@ static NSString* const UXCAM_CORDOVA_PLUGIN_VERSION = @"4.0.0";
     CDVPluginResult* pluginResult = [CDVPluginResult resultWithStatus:CDVCommandStatus_ERROR messageAsString:@"Occlusion setting not found"];
     [self.commandDelegate sendPluginResult: pluginResult callbackId: command.callbackId];
     
+}
+
+- (NSArray<NSString *> *)runtimeOcclusionScreensFromJson:(NSDictionary *)json
+{
+    NSNumber *excludeMentionedScreens = json[Uxcam_ExcludeScreens];
+    if ([excludeMentionedScreens isKindOfClass:NSNumber.class] && excludeMentionedScreens.boolValue)
+    {
+        return @[];
+    }
+    NSArray *screens = json[Uxcam_OccludeScreens];
+    return [screens isKindOfClass:NSArray.class] ? screens : @[];
 }
 
 - (void)removeOcclusion:(CDVInvokedUrlCommand*)command
