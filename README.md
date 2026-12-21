@@ -9,6 +9,7 @@ Version | Changes
 |       | The numbers behind `UXCamOcclusionType` now match what the plugin reads: `OccludeAllTextFields = 1`, `Overlay = 2`, `Blur = 3`, `AITextOcclusion = 4`. `Blur` and `OccludeAllTextFields` have swapped, so an app that uses either name now gets the occlusion the name says; an app that passes the numbers sees no change. `AITextOcclusion` now takes effect on iOS as well as Android.
 |       | On Android, `enableNetworkLogging` in the configuration given to `startWithConfiguration` is now passed to the UXCam SDK, as it already is on iOS. Before, Android ignored it, so network logging could not be turned off there. When the option is left out, the SDK default applies.
 |       | `startWithConfiguration` and `startWithKey` called while a session is recording now return that session's URL and start nothing. Before, the call never returned on Android and failed with an error on iOS.
+|       | On iOS, `applyOcclusion` now covers only the screens listed in `screens`, as it already does on Android. Before, iOS ignored the list and covered every screen. An occlusion with `excludeMentionedScreens: true` still covers every screen on iOS when it is applied with `applyOcclusion`.
 3.8.6   | updated iOS SDK to v3.12.0 and Android SDK to v3.13.0.
 |        | This is the last version you can pull via CocoaPods. Moving forward, all iOS SDK updates will be delivered exclusively via SPM.
 3.8.5   | updated iOS SDK to v3.11.1 and Android SDK to v3.11.2. 
