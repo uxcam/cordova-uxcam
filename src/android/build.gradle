@@ -1,76 +1,93 @@
 ext {
-    junitVersion = project.hasProperty('junitVersion') ? rootProject.ext.junitVersion : '4.13.2'
-    androidxAppCompatVersion = project.hasProperty('androidxAppCompatVersion') ? rootProject.ext.androidxAppCompatVersion : '1.6.1'
-    androidxJunitVersion = project.hasProperty('androidxJunitVersion') ? rootProject.ext.androidxJunitVersion : '1.1.5'
-    androidxEspressoCoreVersion = project.hasProperty('androidxEspressoCoreVersion') ? rootProject.ext.androidxEspressoCoreVersion : '3.5.1'
+    junitVersion = rootProject.hasProperty('junitVersion') ? rootProject.ext.junitVersion : '4.13.2'
+    androidxAppCompatVersion = rootProject.hasProperty('androidxAppCompatVersion') ? rootProject.ext.androidxAppCompatVersion : '1.6.1'
+    androidxJunitVersion = rootProject.hasProperty('androidxJunitVersion') ? rootProject.ext.androidxJunitVersion : '1.1.5'
+    androidxEspressoCoreVersion = rootProject.hasProperty('androidxEspressoCoreVersion') ? rootProject.ext.androidxEspressoCoreVersion : '3.5.1'
 }
 
-def javaVersion = project.hasProperty('javaVersion') ? rootProject.ext.javaVersion : JavaVersion.VERSION_1_8
+def javaVersion = rootProject.hasProperty('javaVersion') ? rootProject.ext.javaVersion : JavaVersion.VERSION_1_8
 
 buildscript {
-    def kotlinVersion = null
-
-    if (project.hasProperty('kotlinVersion')) {
-        kotlinVersion = project.kotlinVersion
-    } else if (project.hasProperty('kotlin_version')) {
-        kotlinVersion = project.kotlin_version
-    } else if (rootProject.ext.has('kotlinVersion')) {
-        kotlinVersion = rootProject.ext.kotlinVersion
-    } else if (rootProject.ext.has('kotlin_version')) {
-        kotlinVersion = rootProject.ext.kotlin_version
+    def agpMajor = 0
+    try {
+        def agpVersion = Class.forName('com.android.Version', false, rootProject.buildscript.classLoader)
+            .getField('ANDROID_GRADLE_PLUGIN_VERSION')
+            .get(null)
+        agpMajor = agpVersion.tokenize('.')[0] as int
+    } catch (Throwable ignored) {
     }
 
-    if (!kotlinVersion) {
-        def gradleMajor = gradle.gradleVersion.tokenize('.')[0] as int
-        if (gradleMajor >= 8) {
-            kotlinVersion = '1.9.10'
-        } else if (gradleMajor >= 7) {
-            kotlinVersion = '1.7.10'
-        } else {
-            kotlinVersion = '1.4.32'
+    if (agpMajor < 9) {
+        def kotlinVersion = null
+
+        if (project.hasProperty('kotlinVersion')) {
+            kotlinVersion = project.kotlinVersion
+        } else if (project.hasProperty('kotlin_version')) {
+            kotlinVersion = project.kotlin_version
+        } else if (rootProject.ext.has('kotlinVersion')) {
+            kotlinVersion = rootProject.ext.kotlinVersion
+        } else if (rootProject.ext.has('kotlin_version')) {
+            kotlinVersion = rootProject.ext.kotlin_version
         }
-    }
 
-    repositories {
-        google()
-        mavenCentral()
-    }
+        if (!kotlinVersion) {
+            def gradleMajor = gradle.gradleVersion.tokenize('.')[0] as int
+            if (gradleMajor >= 8) {
+                kotlinVersion = '1.9.10'
+            } else if (gradleMajor >= 7) {
+                kotlinVersion = '1.7.10'
+            } else {
+                kotlinVersion = '1.4.32'
+            }
+        }
 
-    dependencies {
-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:${kotlinVersion}"
+        repositories {
+            google()
+            mavenCentral()
+        }
+
+        dependencies {
+            classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:${kotlinVersion}"
+        }
     }
 }
 
 apply plugin: 'com.android.library'
-apply plugin: 'kotlin-android'
+
+def builtInKotlin = project.extensions.findByName('kotlin') != null
+if (!builtInKotlin) {
+    apply plugin: 'kotlin-android'
+}
 
 android {
-    namespace "com.uxcam.capacitor"
-    compileSdkVersion project.hasProperty('compileSdkVersion') ? rootProject.ext.compileSdkVersion : 34
+    namespace = "com.uxcam.capacitor"
+    compileSdkVersion rootProject.hasProperty('compileSdkVersion') ? rootProject.ext.compileSdkVersion : 34
     defaultConfig {
-        minSdkVersion project.hasProperty('minSdkVersion') ? rootProject.ext.minSdkVersion : 22
-        targetSdkVersion project.hasProperty('targetSdkVersion') ? rootProject.ext.targetSdkVersion : 34
+        minSdkVersion rootProject.hasProperty('minSdkVersion') ? rootProject.ext.minSdkVersion : 22
+        targetSdkVersion rootProject.hasProperty('targetSdkVersion') ? rootProject.ext.targetSdkVersion : 34
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
     compileOptions {
         sourceCompatibility javaVersion
         targetCompatibility javaVersion
     }
-    kotlinOptions {
-        jvmTarget = javaVersion.toString()
+    if (!builtInKotlin) {
+        kotlinOptions {
+            jvmTarget = javaVersion.toString()
+        }
     }
 }
 
 repositories {
     google()
     mavenCentral()
-    maven { url 'https://sdk.uxcam.com/android/' }
+    maven { url = 'https://sdk.uxcam.com/android/' }
 }
 
 // Propagate UXCam maven repository to the root project so dependency resolution works
 rootProject.allprojects {
     repositories {
-        maven { url 'https://sdk.uxcam.com/android/' }
+        maven { url = 'https://sdk.uxcam.com/android/' }
     }
 }
 
